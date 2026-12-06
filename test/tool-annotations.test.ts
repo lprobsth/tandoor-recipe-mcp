@@ -78,6 +78,8 @@ const RULED: Record<string, Hints> = {
   recipe_ai_properties: [false, false, false, true],
   ai_step_sort: [false, false, false, true],
   consume_inventory_item: CREATE,
+  finish_cooking: [false, true, false, false],
+  release_stock_reservation: UPDATE,
   move_food: UPDATE,
   move_keyword: UPDATE,
   move_inventory_item: UPDATE,
@@ -150,8 +152,8 @@ beforeAll(async () => {
 });
 
 describe('tool titles and annotations over tools/list', () => {
-  it('lists all 306 tools', () => {
-    expect(tools).toHaveLength(306);
+  it('lists all 313 tools', () => {
+    expect(tools).toHaveLength(313);
   });
 
   it('gives every tool a non-empty title and four explicit boolean hints', () => {

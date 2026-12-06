@@ -225,6 +225,17 @@ export const SECTIONS: readonly Section[] = [
       'get_localization', 'list_search_fields', 'list_search_preferences', 'update_search_preference',
     ],
   },
+  {
+    kind: 'toggle',
+    name: 'stock',
+    envVar: 'TANDOOR_MCP_STOCK',
+    pluginOption: 'CLAUDE_PLUGIN_OPTION_STOCK',
+    description: 'Stock-aware shopping, availability, stock reservations and finish cooking. Needs the Tandoor fork lprobsth/recipes.',
+    tools: [
+      'get_food_availability', 'get_recipe_availability', 'list_recipe_availability', 'preview_shopping',
+      'finish_cooking', 'list_stock_reservations', 'release_stock_reservation',
+    ],
+  },
 ];
 
 export type SectionModes = Map<string, SectionMode>;

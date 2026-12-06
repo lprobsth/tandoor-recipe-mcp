@@ -167,6 +167,12 @@ export const addRecipeToShoppingListShape = {
   ingredients: z.array(z.number()).optional().describe('Ingredient IDs to include. Omit for all.'),
   list_recipe: z.number().nullable().optional().describe('Existing shopping-list-recipe id to update'),
   mealplan: z.number().optional().describe('Meal plan id to link the entries to'),
+  consider_stock: z.boolean().optional().describe('Fork lprobsth/recipes only: true adds only what is missing from the household stock and reserves the used stock; false adds full amounts; omitted keeps Tandoor\'s default.'),
+  shopping_lists: z.array(z.number()).optional().describe('Fork lprobsth/recipes only: shopping list IDs for the new entries (e.g. one list per shopping trip).'),
+  substitutions: z.array(z.object({
+    ingredient_id: z.number().describe('Ingredient ID of the recipe.'),
+    food_id: z.number().describe('Substitute food ID whose free stock may cover the ingredient.'),
+  })).optional().describe('Fork lprobsth/recipes only: chosen substitutes (see preview_shopping substitute_options), with consider_stock.'),
 } as const;
 
 export const searchRecipesShape = {

@@ -40,7 +40,7 @@ describe('buildInstructions', () => {
     const lines = buildInstructions(result('ok'), stashCfg, modes).split('\n');
     expect(lines).toContain(
       'Tool sections: recipes=full, meal-plan=simple, shopping=simple, inventory=simple, foods=simple, ' +
-        'cooklog=off, recipe-books=off, ai=on, import-export=off, household-space=off, admin=off. ' +
+        'cooklog=off, recipe-books=off, ai=on, import-export=off, household-space=off, admin=off, stock=off. ' +
         'Call list_tool_groups to see them.',
     );
   });

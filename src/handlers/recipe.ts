@@ -18,6 +18,7 @@ import type {
   RecipeBatchUpdateArgs,
 } from '../tools/recipe.js';
 import type { HandlerContext } from '../lib/register.js';
+import { requireFeature } from './stock.js';
 
 import { emit } from '../lib/slim.js';
 import path from 'node:path';
@@ -703,14 +704,22 @@ export async function handleRelatedRecipes(
 
 export async function handleAddRecipeToShoppingList(
   client: TandoorClient,
-  args: AddRecipeToShoppingListArgs
+  args: AddRecipeToShoppingListArgs,
+  ctx?: HandlerContext
 ): Promise<string> {
+  // upstream Tandoor would silently ignore these fields and add full amounts
+  if (args.consider_stock !== undefined || args.shopping_lists !== undefined || args.substitutions !== undefined) {
+    await requireFeature(client, 'recipe-shopping-stock', ctx?.signal);
+  }
   const r = await client.recipes.recipeShoppingUpdate(args.id, {
     servings: args.servings,
     ingredients: args.ingredients,
     list_recipe: args.list_recipe,
     mealplan: args.mealplan,
-  });
+    consider_stock: args.consider_stock,
+    shopping_lists: args.shopping_lists,
+    substitutions: args.substitutions,
+  }, { signal: ctx?.signal });
   return `Recipe ${args.id} added to shopping list.\n\n${JSON.stringify(r)}`;
 }
 

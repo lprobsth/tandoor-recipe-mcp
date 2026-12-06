@@ -15,6 +15,7 @@ describe('parseSectionModes', () => {
       'import-export': 'off',
       'household-space': 'off',
       admin: 'off',
+      stock: 'off',
     });
   });
 
@@ -48,6 +49,7 @@ describe('parseSectionModes', () => {
       TANDOOR_MCP_IMPORT_EXPORT: 'on',
       TANDOOR_MCP_HOUSEHOLD_SPACE: 'on',
       TANDOOR_MCP_ADMIN: 'oN',
+      TANDOOR_MCP_STOCK: 'On',
     });
     expect(Object.fromEntries(modes)).toEqual({
       recipes: 'full',
@@ -61,6 +63,7 @@ describe('parseSectionModes', () => {
       'import-export': 'on',
       'household-space': 'on',
       admin: 'on',
+      stock: 'on',
     });
   });
 

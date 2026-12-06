@@ -126,7 +126,7 @@ describe('enable_tool_group', () => {
     const result = await call(await connect(), 'enable_tool_group', { group: 'recipe-write' });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("unknown section 'recipe-write'");
-    expect(result.text).toContain('Known sections: always, recipes, meal-plan, shopping, inventory, foods, cooklog, recipe-books, ai, import-export, household-space, admin.');
+    expect(result.text).toContain('Known sections: always, recipes, meal-plan, shopping, inventory, foods, cooklog, recipe-books, ai, import-export, household-space, admin, stock.');
   });
 
   it('shows the inventory simple tier by default and widens it to full', async () => {
@@ -197,7 +197,7 @@ describe('list_tool_groups', () => {
     const { groups } = await callOk(await connect(), 'list_tool_groups', {});
     expect(groups.map((g: { name: string }) => g.name)).toEqual([
       'always', 'recipes', 'meal-plan', 'shopping', 'inventory', 'foods',
-      'cooklog', 'recipe-books', 'ai', 'import-export', 'household-space', 'admin',
+      'cooklog', 'recipe-books', 'ai', 'import-export', 'household-space', 'admin', 'stock',
     ]);
     expect(groups[0]).toEqual({
       name: 'always',

@@ -367,6 +367,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
     "name": "fdc_search",
   },
   {
+    "description": "Finish cooking a recipe: books the used ingredients out of the pantry (reserved stock first, then other stock, entries expiring first, never more than there is) and ends the recipe's stock reservations (today's meal plan first, otherwise the oldest). dry_run defaults to true: always show the dry run to the user first, then call again with dry_run: false after they confirm. Unused ingredients are not booked. Optional cook_log, rating, comment. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "finish_cooking",
+  },
+  {
     "description": "Enrich a food with AI-generated properties (fallback path when USDA FDC is incomplete). Requires a configured AI provider on the Tandoor server (check via list_ai_providers). If none is configured, recommend: (1) prefer food_fdc_lookup when the food has an fdc_id, since it is deterministic, free, and does not need AI setup; (2) otherwise ask the operator to add an AI provider in Tandoor Settings → AI (OpenAI/Anthropic/Ollama/etc.).",
     "name": "food_ai_properties",
   },
@@ -425,6 +429,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
   {
     "description": "Get food (ingredient) by ID. Find IDs with list_foods.",
     "name": "get_food",
+  },
+  {
+    "description": "Whether the household has a food: on hand (always there, no amount), number of stock entries, and the foods that may replace it with the rule that makes them substitutes (explicit, children, siblings) and whether each is on hand or in stock. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "get_food_availability",
   },
   {
     "description": "Get a food-inherit-field definition by ID.",
@@ -493,6 +501,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
   {
     "description": "Get recipe by ID. Default returns slim view (metadata + steps with ingredient names/amounts). Pass format="full" for the complete object including substitutes, properties, nutrition, image.",
     "name": "get_recipe",
+  },
+  {
+    "description": "Is there enough of each ingredient for N servings? Per ingredient: enough / substitute / combined / partial (with missing_amount) / unknown (stock not convertible) / missing, amounts in the ingredient unit, plus a summary. Each recipe is checked on its own; stock reserved for other recipes is not subtracted. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "get_recipe_availability",
   },
   {
     "description": "Get recipe book by ID.",
@@ -719,6 +731,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
     "name": "list_property_types",
   },
   {
+    "description": "Availability summaries (available/total ingredients per status) for up to 100 recipes at their default servings, e.g. to pick recipes that can be cooked from stock. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "list_recipe_availability",
+  },
+  {
     "description": "List recipe-book-entry rows (recipe ↔ book links). Optional: book (id), page, page_size.",
     "name": "list_recipe_book_entries",
   },
@@ -765,6 +781,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
   {
     "description": "List recipe steps (standalone). Optional: recipe (array of recipe ids), query, page, page_size.",
     "name": "list_steps",
+  },
+  {
+    "description": "Active stock reservations of the household: stock promised to recipes on the shopping list or a meal plan, with food, amount, recipe, meal plan date and expiry. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "list_stock_reservations",
   },
   {
     "description": "List external file-storage backends. Storage records contain credentials for external file backends. Slim mode redacts token/password; use format='full' only if needed.",
@@ -951,6 +971,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
     "name": "preview_recipe_delete_protecting",
   },
   {
+    "description": "What would go on the shopping list for these recipes, without creating anything: per ingredient the free stock, stock reserved for other recipes, open list amounts, the amount to buy, the stock that would be reserved and substitutes with free stock. Recipes share the stock in the given order. Then add them with add_recipe_to_shopping_list and consider_stock: true. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "preview_shopping",
+  },
+  {
     "description": "Preview which related objects would be cascading if you delete this shopping list. Read-only, use before delete_shopping_list.",
     "name": "preview_shopping_list_delete_cascading",
   },
@@ -1037,6 +1061,10 @@ exports[`tool description snapshot > descriptions match the recorded snapshot 1`
   {
     "description": "List recipes related to this one (Tandoor similarity). Slim by default (id + name); pass format="full" for raw API response.",
     "name": "related_recipes",
+  },
+  {
+    "description": "Release a stock reservation so the stock counts as free again (it stays stored, but no longer counts). Finishing the recipe with finish_cooking does this automatically. Needs a Tandoor with the stock features of the fork lprobsth/recipes; refuses otherwise.",
+    "name": "release_stock_reservation",
   },
   {
     "description": "Remove a recipe from a book by entry ID.",
@@ -1325,6 +1353,10 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "consider_stock": {
+          "description": "Fork lprobsth/recipes only: true adds only what is missing from the household stock and reserves the used stock; false adds full amounts; omitted keeps Tandoor's default.",
+          "type": "boolean",
+        },
         "id": {
           "description": "Recipe ID",
           "type": "number",
@@ -1350,6 +1382,35 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
         "servings": {
           "description": "Default 1. Use a negative value (e.g. -1) with list_recipe to delete.",
           "type": "number",
+        },
+        "shopping_lists": {
+          "description": "Fork lprobsth/recipes only: shopping list IDs for the new entries (e.g. one list per shopping trip).",
+          "items": {
+            "type": "number",
+          },
+          "type": "array",
+        },
+        "substitutions": {
+          "description": "Fork lprobsth/recipes only: chosen substitutes (see preview_shopping substitute_options), with consider_stock.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "food_id": {
+                "description": "Substitute food ID whose free stock may cover the ingredient.",
+                "type": "number",
+              },
+              "ingredient_id": {
+                "description": "Ingredient ID of the recipe.",
+                "type": "number",
+              },
+            },
+            "required": [
+              "ingredient_id",
+              "food_id",
+            ],
+            "type": "object",
+          },
+          "type": "array",
         },
       },
       "required": [
@@ -4254,6 +4315,64 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "comment": {
+          "description": "Cook log comment.",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cook_log": {
+          "description": "Also add a cook log entry.",
+          "type": "boolean",
+        },
+        "dry_run": {
+          "description": "Default true: only show what would be booked and which reservations end.",
+          "type": "boolean",
+        },
+        "id": {
+          "description": "Recipe ID.",
+          "type": "number",
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Cook log rating 0-5.",
+        },
+        "servings": {
+          "description": "Servings cooked; default: the recipe servings.",
+          "exclusiveMinimum": 0,
+          "type": "number",
+        },
+        "used_ingredients": {
+          "description": "Ingredient IDs that were used; only these are booked out of the pantry.",
+          "items": {
+            "type": "number",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "id",
+        "used_ingredients",
+      ],
+      "type": "object",
+    },
+    "name": "finish_cooking",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
         "format": {
           "description": "slim (default) returns a compact shape. full returns the raw Tandoor object.",
           "enum": [
@@ -4776,6 +4895,23 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "id": {
+          "description": "Food ID, from list_foods.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "get_food_availability",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
         "format": {
           "description": "slim (default) returns a compact shape. full returns the raw Tandoor object.",
           "enum": [
@@ -5147,6 +5283,28 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "type": "object",
     },
     "name": "get_recipe",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Recipe ID.",
+          "type": "number",
+        },
+        "servings": {
+          "description": "Servings to check for; default: the recipe servings.",
+          "exclusiveMinimum": 0,
+          "type": "number",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "get_recipe_availability",
   },
   {
     "inputSchema": {
@@ -6605,6 +6763,28 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "ids": {
+          "description": "Recipe IDs, at most 100.",
+          "items": {
+            "type": "number",
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "ids",
+      ],
+      "type": "object",
+    },
+    "name": "list_recipe_availability",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
         "book": {
           "description": "Only entries in this book ID, from list_recipe_books.",
           "type": "number",
@@ -7144,6 +7324,32 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "type": "object",
     },
     "name": "list_steps",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "food_id": {
+          "description": "Only reservations of this food.",
+          "type": "number",
+        },
+        "page": {
+          "description": "Page number.",
+          "type": "number",
+        },
+        "page_size": {
+          "description": "Page size.",
+          "type": "number",
+        },
+        "recipe_id": {
+          "description": "Only reservations for this recipe.",
+          "type": "number",
+        },
+      },
+      "type": "object",
+    },
+    "name": "list_stock_reservations",
   },
   {
     "inputSchema": {
@@ -8122,6 +8328,66 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "recipes": {
+          "description": "Recipes in the order they would be added; earlier ones get the stock first (use meal plan date order).",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "Recipe ID.",
+                "type": "number",
+              },
+              "servings": {
+                "description": "Servings.",
+                "exclusiveMinimum": 0,
+                "type": "number",
+              },
+              "substitutions": {
+                "description": "Chosen substitutes.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "food_id": {
+                      "description": "Substitute food ID whose free stock may cover the ingredient.",
+                      "type": "number",
+                    },
+                    "ingredient_id": {
+                      "description": "Ingredient ID of the recipe.",
+                      "type": "number",
+                    },
+                  },
+                  "required": [
+                    "ingredient_id",
+                    "food_id",
+                  ],
+                  "type": "object",
+                },
+                "type": "array",
+              },
+            },
+            "required": [
+              "id",
+              "servings",
+            ],
+            "type": "object",
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "recipes",
+      ],
+      "type": "object",
+    },
+    "name": "preview_shopping",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
         "id": {
           "description": "ID of the object you plan to delete.",
           "type": "number",
@@ -8620,6 +8886,23 @@ exports[`tool description snapshot > input schemas match the recorded snapshot 1
       "type": "object",
     },
     "name": "related_recipes",
+  },
+  {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Reservation ID, from list_stock_reservations.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "release_stock_reservation",
   },
   {
     "inputSchema": {

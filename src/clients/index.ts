@@ -40,6 +40,7 @@ import { SpaceClient } from './space.js';
 import { HousekeepingClient } from './housekeeping.js';
 import { InventoryClient } from './inventory.js';
 import { HouseholdClient } from './household.js';
+import { StockClient } from './stock.js';
 
 export class TandoorClient {
   private _config: TandoorConfig;
@@ -77,6 +78,7 @@ export class TandoorClient {
   private _spaces?: SpaceClient;
   private _housekeeping?: HousekeepingClient;
   private _inventory?: InventoryClient;
+  private _stock?: StockClient;
   private _households?: HouseholdClient;
 
   constructor(config: TandoorConfig) {
@@ -187,6 +189,9 @@ export class TandoorClient {
   }
   get inventory(): InventoryClient {
     return (this._inventory ??= new InventoryClient(this._config));
+  }
+  get stock(): StockClient {
+    return (this._stock ??= new StockClient(this._config));
   }
   get households(): HouseholdClient {
     return (this._households ??= new HouseholdClient(this._config));

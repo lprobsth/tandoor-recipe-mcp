@@ -155,7 +155,11 @@ export class RecipeClient extends BaseClient {
 
   async recipeShoppingUpdate(
     id: number,
-    body: { list_recipe?: number | null; ingredients?: number[]; servings?: number; mealplan?: number }
+    body: {
+      list_recipe?: number | null; ingredients?: number[]; servings?: number; mealplan?: number;
+      consider_stock?: boolean; shopping_lists?: number[]; substitutions?: { ingredient_id: number; food_id: number }[];
+    },
+    opts?: { signal?: AbortSignal }
   ): Promise<any> {
     return this.request(`/api/recipe/${id}/shopping/`, {
       method: 'PUT',
@@ -164,7 +168,11 @@ export class RecipeClient extends BaseClient {
         list_recipe: body.list_recipe ?? null,
         servings: body.servings ?? 1,
         ...(body.mealplan !== undefined && { mealplan: { id: body.mealplan } }),
+        ...(body.consider_stock !== undefined && { consider_stock: body.consider_stock }),
+        ...(body.shopping_lists !== undefined && { shopping_lists: body.shopping_lists }),
+        ...(body.substitutions !== undefined && { substitutions: body.substitutions }),
       }),
+      signal: opts?.signal,
     });
   }
 
